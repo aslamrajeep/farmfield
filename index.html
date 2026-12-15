@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FarmShield | Farm Biosecurity Portal</title>
+
+    <style>
+        :root {
+            --p: #1d4ed8;
+            --a: #d97706;
+            --bg: #f4f6f9;
+            --txt: #1e293b;
+            --bdr: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: system-ui, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--txt);
+        }
+
+        header {
+            background: var(--p);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        select,
+        input,
+        textarea {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid var(--bdr);
+            border-radius: 6px;
+            margin-top: 4px;
+        }
+
+        header select {
+            width: auto;
+            font-weight: 700;
+            color: var(--p);
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .view {
+            display: none;
+        }
+
+        .view.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid var(--bdr);
+            border-radius: 8px;
+            padding: 1.2rem;
+        }
+
+        .fg {
+            margin-bottom: 10px;
+        }
+
+        label {
+            font-size: .85rem;
+            font-weight: 600;
+        }
+
+        button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            background: var(--p);
+            color: white;
+        }
+
+        .full {
+            width: 100%;
+            margin-top: 6px;
+        }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 99px;
+            font-size: .75rem;
+            font-weight: 700;
+        }
+
+        .High {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .Medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .Low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .bar {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 99px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+
+        .fill {
+            background: var(--p);
+            height: 100%;
+        }
+
+        .chk {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 6px 0;
+        }
+
+        .chk input {
+            width: auto;
+            margin: 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 1px solid var(--bdr);
+            font-size: .9rem;
+        }
+
+        .kpis {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+        }
+
+        .kpi b {
+            font-size: 1.8rem;
+            display: block;
+            color: var(--p);
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h2>FarmShield – Farm Biosecurity Portal</h2>
+        <select id="role" onchange="show(this.value)">
+            <option value="owner">Farm Owner</option>
+            <option value="check">Biosecurity Checklist</option>
+            <option value="vet">Veterinary Officer</option>
+            <option value="admin">Admin Analytics</option>
+        </select>
+    </header>
+
+    <main>
+
+        <!-- FARM OWNER -->
+        <section id="owner" class="view active">
+            <div class="grid">
+
+                <div class="card">
+                    <h3>Register Farm</h3>
+
+                    <div class="fg">
+                        <label>Farm Name</label>
+                        <input id="fn">
+                    </div>
+
+                    <div class="fg">
+                        <label>Owner</label>
+                        <input id="ow">
+                    </div>
+
+                    <div class="fg">
+                        <label>Type</label>
+                        <select id="ft">
+                            <option>Poultry</option>
+                            <option>Pig</option>
+                        </select>
+                    </div>
+
+                    <div class="fg">
+                        <label>District</label>
+                        <select id="fd">
+                            <option>Ludhiana</option>
+                            <option>Patiala</option>
+                            <option>Jalandhar</option>
+                            <option>Amritsar</option>
+                        </select>
+                    </div>
+
+                    <div class="fg">
+                        <label>Animal Count</label>
+                        <input id="fa" type="number" value="500">
+                    </div>
+
+                    <button class="full" onclick="addFarm()">
+                        Register Farm
+                    </button>
+                </div>
+
+                <div class="card">
+                    <h3>Registered Farms</h3>
+                    <div id="farmList"></div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- BIOSECURITY CHECKLIST -->
+        <section id="check" class="view">
+            <div class="card">
+                <h3>Daily Biosecurity Checklist</h3>
+
+                <div class="fg">
+                    <label>Select Farm</label>
+                    <select id="cf" onchange="loadChecks()"></select>
+                </div>
+
+                <div id="items"></div>
+
+                <button class="full" onclick="saveChecks()">
+                    Save Checklist
+                </button>
+
+                <div class="fg" style="margin-top:14px">
+                    <label>Report Disease Symptoms</label>
+                    <textarea id="inc" rows="2" placeholder="e.g. sudden mortality, coughing"></textarea>
+                </div>
+
+                <button class="full" onclick="report()" style="background:var(--a)">
+                    Submit Incident Report
+                </button>
+            </div>
+        </section>
+
+        <!-- VETERINARY OFFICER -->
+        <section id="vet" class="view">
+            <div class="card">
+                <h3>Incident Reports & Advisories</h3>
+                <div id="vetList"></div>
+            </div>
+        </section>
+
+        <!-- ADMIN DASHBOARD -->
+        <section id="admin" class="view">
+            <div class="kpis" id="kpis"></div>
+
+            <div class="card" style="margin-top:1rem">
+                <h3>District-wise Compliance</h3>
+                <table id="dt"></table>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+
+        const KEY = 'sih25006_farms';
+
+        const ITEMS = [
+            'Footbath at farm entry',
+            'Visitor log maintained',
+            'Vehicle disinfection done',
+            'Feed stored securely',
+            'Rodent and wild-bird control',
+            'Quarantine for new stock',
+            'Dead animal disposal protocol',
+            'Water source tested'
+        ];
+
+        const SEED = [
+            {
+                id: 'FS-101',
+                name: 'Green Valley Poultry',
+                owner: 'R. Singh',
+                type: 'Poultry',
+                district: 'Ludhiana',
+                animals: 1200,
+                checks: [1, 1, 1, 1, 1, 1, 0, 1],
+                incident: '',
+                advice: ''
+            },
+            {
+                id: 'FS-102',
+                name: 'Sunrise Piggery',
+                owner: 'A. Kaur',
+                type: 'Pig',
+                district: 'Patiala',
+                animals: 300,
+                checks: [1, 0, 1, 0, 0, 1, 0, 0],
+                incident: 'Fever and loss of appetite in 6 pigs',
+                advice: ''
+            },
+            {
+                id: 'FS-103',
+                name: 'Punjab Egg Farm',
+                owner: 'M. Gill',
+                type: 'Poultry',
+                district: 'Jalandhar',
+                animals: 2500,
+                checks: [1, 1, 0, 1, 1, 0, 1, 1],
+                incident: '',
+                advice: ''
+            }
+        ];
+
+        // LOAD DATA
+        let farms = load();
+
+        function load() {
+            try {
+                return JSON.parse(localStorage.getItem(KEY)) || SEED;
+            } catch (e) {
+                return SEED;
+            }
+        }
+
+        // SAVE DATA
+        function save() {
+            try {
+                localStorage.setItem(KEY, JSON.stringify(farms));
+            } catch (e) { }
+        }
+
+        // CALCULATE COMPLIANCE
+        const score = f =>
+            Math.round(
+                f.checks.filter(Boolean).length / ITEMS.length * 100
+            );
+
+        // CALCULATE RISK
+        const risk = f =>
+            score(f) >= 75 ? 'Low' :
+                score(f) >= 50 ? 'Medium' : 'High';
+
+        // SWITCH BETWEEN DASHBOARDS
+        function show(v) {
+            document.querySelectorAll('.view').forEach(s =>
+                s.classList.toggle('active', s.id === v)
+            );
+            render();
+        }
+
+        // REGISTER FARM
+        function addFarm() {
+            const n = fn.value.trim();
+            const o = ow.value.trim();
+
+            if (!n || !o) {
+                alert('Farm name and owner are required');
+                return;
+            }
+
+            farms.push({
+                id: 'FS-' + (101 + farms.length),
+                name: n,
+                owner: o,
+                type: ft.value,
+                district: fd.value,
+                animals: +fa.value || 0,
+                checks: ITEMS.map(() => 0),
+                incident: '',
+                advice: ''
+            });
+
+            save();
+            fn.value = ow.value = '';
+            render();
+        }
+
+        // LOAD CHECKLIST
+        function loadChecks() {
+            const f = farms.find(x => x.id === cf.value);
+            if (!f) return;
+
+            items.innerHTML = ITEMS.map((t, i) => `
+        <div class="chk">
+            <input type="checkbox" id="c${i}"
+                ${f.checks[i] ? 'checked' : ''}>
+            <label for="c${i}">${t}</label>
+        </div>
+    `).join('');
+        }
+
+        // SAVE CHECKLIST
+        function saveChecks() {
+            const f = farms.find(x => x.id === cf.value);
+            if (!f) return;
+
+            f.checks = ITEMS.map((_, i) =>
+                document.getElementById('c' + i).checked ? 1 : 0
+            );
+
+            save();
+            render();
+            alert('Checklist saved. Score: ' + score(f) + '%');
+        }
+
+        // REPORT DISEASE SYMPTOMS
+        function report() {
+            const f = farms.find(x => x.id === cf.value);
+            if (!f) return;
+
+            const t = inc.value.trim();
+
+            if (!t) {
+                alert('Describe the symptoms');
+                return;
+            }
+
+            f.incident = t;
+            f.advice = '';
+            inc.value = '';
+
+            save();
+            render();
+        }
+
+        // SEND VETERINARY ADVISORY
+        function advise(id) {
+            const f = farms.find(x => x.id === id);
+            const t = document.getElementById('adv' + id).value.trim();
+
+            if (!t) return;
+
+            f.advice = t;
+            save();
+            render();
+        }
+
+        // RENDER ALL DASHBOARDS
+        function render() {
+
+            // REGISTERED FARMS
+            farmList.innerHTML = farms.map(f => `
+        <div style="padding:8px 0;border-bottom:1px solid var(--bdr)">
+            <b>${f.name}</b>
+            <span class="badge ${risk(f)}">
+                ${risk(f)} Risk
+            </span>
+            <br>
+            <small>
+                ${f.id} &middot; ${f.type} &middot;
+                ${f.district} &middot; ${f.animals} animals
+            </small>
+            <div class="bar">
+                <div class="fill" style="width:${score(f)}%"></div>
+            </div>
+            <small>Compliance: ${score(f)}%</small>
+        </div>
+    `).join('');
+
+            // FARM SELECTION
+            const cur = cf.value;
+
+            cf.innerHTML = farms.map(f => `
+        <option value="${f.id}">
+            ${f.name} (${f.id})
+        </option>
+    `).join('');
+
+            if (cur) cf.value = cur;
+            loadChecks();
+
+            // INCIDENT REPORTS
+            const inc2 = farms.filter(f => f.incident);
+
+            vetList.innerHTML = inc2.length
+                ? inc2.map(f => `
+            <div style="padding:10px 0;border-bottom:1px solid var(--bdr)">
+                <b>${f.name}</b> (${f.district})
+
+                <span class="badge ${risk(f)}">
+                    ${risk(f)} Risk
+                </span>
+
+                <p>Report: ${f.incident}</p>
+
+                ${f.advice
+                        ? `<p><b>Advisory:</b> ${f.advice}</p>`
+                        : `
+                        <input id="adv${f.id}"
+                            placeholder="Enter advisory">
+
+                        <button class="full"
+                            onclick="advise('${f.id}')">
+                            Send Advisory
+                        </button>
+                    `
+                    }
+            </div>
+        `).join('')
+                : '<p>No incident reports.</p>';
+
+            // CALCULATE STATISTICS
+            const avg = farms.length
+                ? Math.round(
+                    farms.reduce((s, f) => s + score(f), 0) / farms.length
+                )
+                : 0;
+
+            // ADMIN KPI CARDS
+            kpis.innerHTML = [
+                ['Registered Farms', farms.length],
+                ['Avg Compliance', avg + '%'],
+                ['High-Risk Farms',
+                    farms.filter(f => risk(f) === 'High').length],
+                ['Open Incidents',
+                    farms.filter(f => f.incident && !f.advice).length]
+            ].map(k => `
+        <div class="card kpi">
+            <b>${k[1]}</b>
+            ${k[0]}
+        </div>
+    `).join('');
+
+            // DISTRICT-WISE ANALYTICS
+            const ds = [...new Set(farms.map(f => f.district))];
+
+            dt.innerHTML = `
+        <tr>
+            <th>District</th>
+            <th>Farms</th>
+            <th>Avg Score</th>
+            <th>High Risk</th>
+        </tr>
+    ` + ds.map(d => {
+                const l = farms.filter(f => f.district === d);
+
+                return `
+            <tr>
+                <td>${d}</td>
+                <td>${l.length}</td>
+                <td>
+                    ${Math.round(
+                    l.reduce((s, f) => s + score(f), 0) / l.length
+                )}%
+                </td>
+                <td>
+                    ${l.filter(f => risk(f) === 'High').length}
+                </td>
+            </tr>
+        `;
+            }).join('');
+        }
+
+        // INITIAL DISPLAY
+        render();
+
+    </script>
+</body>
+
+</html>
